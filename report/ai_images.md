@@ -1,7 +1,26 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
+- Model / công cụ: Stable Diffusion v1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`, thư viện diffusers, GPU T4 trên Colab), notebook `scripts/sd_colab.ipynb`. Ảnh 768×432, 30 bước, guidance 7.5, seed = 1700 + số nhóm × 10 + số thứ tự. Giấy phép CreativeML OpenRAIL-M.
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - G1: `dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus`
+  - G2: `dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections`
+  - G3: `dashcam photo, narrow Vietnamese alley, parked cars, people walking, daytime`
+  - G4: `dashcam photo, Vietnamese road in dense fog, bus and cars ahead, person on roadside`
+  - G5: `dashcam photo, crowded Vietnamese city street at rush hour, buses, cars, pedestrians`
+  - Negative (chung): `cartoon, painting, illustration, distorted limbs, deformed people, warped wheels, watermark, text, blurry`
+- Số ảnh sinh ra: 30 (6 ảnh mỗi nhóm). Số ảnh giữ lại: 26 (G1: 6, G2: 4, G3: 6, G4: 6, G5: 4). Loại 4:
+  - `g2_03`: không ra cảnh đường phố, giống bờ hồ hoặc đường ngập, gần nửa ảnh là bóng đèn phản chiếu.
+  - `g2_04`: camera sát mặt nước, đường như bị ngập, xe nhòe và méo.
+  - `g5_04`, `g5_05`: nhìn từ trên cao, không phải góc dashcam; xe và người ở xa dính thành khối.
+  - Giữ `g5_06` dù góc nhìn cao hơn dashcam, vì xe ở gần còn nhận ra được và nhóm G5 cần đủ 4 ảnh.
 - Lỗi thường gặp ở ảnh AI:
-- So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - Không làm đúng tình huống trong prompt. G1: không ảnh nào có trẻ bước ra từ sau xe buýt đang đỗ (`g1_06` gần nhất, trẻ đứng trước dãy xe buýt); `g1_03`, `g1_04`, `g1_05` không thấy xe buýt. G2: các ảnh giữ lại không thấy rõ người băng qua đường. G4: không thấy xe buýt hay người bên đường, chỉ `g4_03` có xe rõ.
+  - Hình xe sai: `g1_01` thân xe kéo dài, méo giữa xe van và xe buýt; xe nhỏ ở xa thường chỉ là đốm màu.
+  - Đám đông ở G5: xe máy, người và ô tô ở xa dính vào nhau, khó tách từng vật để vẽ box.
+  - Chữ trên biển hiệu và biển số là ký tự vô nghĩa.
+  - Đêm mưa G2: đèn màu quá rực, mặt đường phản chiếu như mặt nước, nhiều chỗ nhòe.
+  - Bối cảnh: G4 là đường rừng vắng, vài ảnh có vạch vàng giữa đường, ít dấu hiệu nhận ra Việt Nam. Prompt gốc ít biến thể nên các ảnh trong cùng nhóm khá giống nhau.
+- So với ảnh CARLA, ảnh AI hơn gì và kém gì (đối chiếu với 6 ảnh CARLA xem mẫu):
+  - Hơn: nền cảnh đa dạng hơn (ngõ phố, nhà ống, hàng quán, xe máy, đường sương mù, giờ đông xe), gần với Việt Nam hơn ở G3 và G5. Các ảnh mẫu CARLA lặp lại cùng một xe buýt, cùng góc chắn ngang và cùng kiểu người đi bộ chính.
+  - Kém: không điều khiển được vị trí, khoảng cách, số vật và góc camera; CARLA giữ đúng bố cục xe buýt và người băng qua. Hình xe và người trong ảnh AI hay méo, còn xe buýt CARLA sắc nét và nhất quán. Ảnh AI không có sẵn nhãn nên phải gán tay, CARLA xuất sẵn box và mask. Ảnh AI nhỏ hơn (768×432 so với 960×540), các vật thể của AI tạo ra có rất nhiều lỗi, các vật thể thường bị méo mó và có chi tiết không đúng đặc biệt là hình dáng xe không cân đối, méo mó, các bộ phận cơ thể người không rõ ràng.
+  - Kết luận: dùng ảnh AI để thêm đa dạng nền cảnh, không dùng thay cho ca nguy hiểm cần đúng bố cục. Lần sau nên viết prompt tả rõ vật cần có (vị trí xe buýt, người ở tiền cảnh), thêm `view from car windshield, eye level` và `aerial view` vào negative, hoặc dùng ControlNet để giữ bố cục.
